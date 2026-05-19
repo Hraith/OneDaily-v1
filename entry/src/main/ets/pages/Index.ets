@@ -12,6 +12,7 @@ struct Index {
   @State checkedToday: Set<string> = new Set();
   @State isDrawerOpen: boolean = false;
   @State isLoading: boolean = true;
+  @State refreshKey: number = 0;
 
   private storeService: StoreService = StoreService.getInstance();
 
@@ -19,12 +20,27 @@ struct Index {
     this.loadData();
   }
 
+  onPageShow() {
+    // 每次页面显示时刷新数据
+    this.refreshKey++;
+    this.loadData();
+  }
+
   async loadData() {
     this.isLoading = true;
+
+    // 确保 StoreService 已初始化
+    while (!this.storeService.isInitialized()) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+
     try {
       const habitList = await this.storeService.getHabits();
+
+      // 更新习惯列表
       this.habits = habitList;
 
+      // 计算连续打卡天数和今日打卡状态
       const newStreaks = new Map<string, number>();
       const newChecked = new Set<string>();
 
@@ -39,8 +55,10 @@ struct Index {
       this.streaks = newStreaks;
       this.checkedToday = newChecked;
     } catch (err) {
+      console.error('loadData error:', JSON.stringify(err));
       this.habits = [];
     }
+
     this.isLoading = false;
   }
 
@@ -72,7 +90,7 @@ struct Index {
 
   build() {
     Stack({ alignContent: Alignment.Start }) {
-      // 主内容层 - 底层，填满整个屏幕
+      // 主内容层
       Column() {
         // 顶栏
         Row() {
@@ -103,65 +121,14 @@ struct Index {
         .padding(16)
         .backgroundColor('#FFF8F0');
 
-        // 主内容
-        if (this.isLoading) {
-          Column() {
-            LoadingProgress()
-              .width(50)
-              .height(50);
-          }
-          .width('100%')
-          .layoutWeight(1)
-          .justifyContent(FlexAlign.Center);
-        } else if (this.habits.length === 0) {
-          Column() {
-            Text('还没有习惯')
-              .fontSize(20)
-              .fontColor('#9B9B9B');
-            Text('点击右上角 + 添加第一个习惯')
-              .fontSize(14)
-              .fontColor('#9B9B9B')
-              .margin({ top: 8 });
-          }
-          .width('100%')
-          .layoutWeight(1)
-          .justifyContent(FlexAlign.Center);
-        } else {
-          Scroll() {
-            Column() {
-              ForEach(this.habits, (habit: Habit) => {
-                Column() {
-                  HabitCard({
-                    habit: habit,
-                    streak: this.streaks.get(habit.id) || 0,
-                    isChecked: this.checkedToday.has(habit.id)
-                  })
-                }
-                .width('100%')
-                .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-                .onClick(() => {
-                  this.goToHabitDetail(habit.id);
-                });
-              });
-            }
-            .width('100%');
-          }
-          .width('100%')
-          .layoutWeight(1)
-          .backgroundColor('#FFF8F0');
-        }
-
-        // 底部进度条
-        ProgressBar({
-          completed: this.checkedToday.size,
-          total: this.habits.length
-        });
+        // 主内容区
+        this.buildContent();
       }
       .width('100%')
       .height('100%')
       .backgroundColor('#FFF8F0');
 
-      // 遮罩层 - 覆盖整个屏幕当抽屉打开时
+      // 遮罩层
       if (this.isDrawerOpen) {
         Column()
           .width('100%')
@@ -172,7 +139,7 @@ struct Index {
           });
       }
 
-      // 抽屉面板 - 左侧滑出，70%宽度
+      // 抽屉面板
       Column() {
         Text('习惯管理')
           .fontSize(24)
@@ -224,5 +191,61 @@ struct Index {
     }
     .width('100%')
     .height('100%');
+  }
+
+  @Builder
+  buildContent() {
+    if (this.isLoading) {
+      Column() {
+        LoadingProgress()
+          .width(50)
+          .height(50);
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .justifyContent(FlexAlign.Center);
+    } else if (this.habits.length === 0) {
+      Column() {
+        Text('还没有习惯')
+          .fontSize(20)
+          .fontColor('#9B9B9B');
+        Text('点击右上角 + 添加第一个习惯')
+          .fontSize(14)
+          .fontColor('#9B9B9B')
+          .margin({ top: 8 });
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .justifyContent(FlexAlign.Center);
+    } else {
+      Scroll() {
+        Column() {
+          ForEach(this.habits, (habit: Habit) => {
+            Column() {
+              HabitCard({
+                habit: habit,
+                streak: this.streaks.get(habit.id) || 0,
+                isChecked: this.checkedToday.has(habit.id)
+              })
+            }
+            .width('100%')
+            .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+            .onClick(() => {
+              this.goToHabitDetail(habit.id);
+            });
+          });
+        }
+        .width('100%');
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .backgroundColor('#FFF8F0');
+    }
+
+    // 底部进度条
+    ProgressBar({
+      completed: this.checkedToday.size,
+      total: this.habits.length
+    });
   }
 }

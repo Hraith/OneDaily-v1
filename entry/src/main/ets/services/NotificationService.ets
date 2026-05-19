@@ -27,7 +27,7 @@ export class NotificationService {
       Logger.info('Schedule reminder for %{public}s at %{public}s', habitName, time);
 
       const notificationContent: notificationManager.NotificationContent = {
-        contentType: notificationManager.ContentType.Normal,
+        contentType: 0, // BASIC_TEXT
         normal: {
           title: '习惯提醒',
           text: `该打卡「${habitName}」了，别忘了今天的坚持！`
@@ -37,7 +37,7 @@ export class NotificationService {
       const request: notificationManager.NotificationRequest = {
         id: hashCode(habitId),
         content: notificationContent,
-        slotType: notificationManager.SlotType.ContentInformation
+        slotType: 0 // CONTENT_INFORMATION
       };
 
       await notificationManager.publish(request);

@@ -7,17 +7,25 @@ export struct HabitCard {
   @Prop streak: number = 0;
   @Prop isChecked: boolean = false;
   @State isLoading: boolean = false;
-  @State cardHeight: string = 'auto';
 
   private storeService = StoreService.getInstance();
+
+  aboutToAppear() {
+  }
 
   async handleCheckIn() {
     if (this.isLoading) return;
     this.isLoading = true;
 
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const today = year + '-' + month + '-' + day;
+
       await this.storeService.checkIn(this.habit.id, today, !this.isChecked);
+    } catch (e) {
     } finally {
       this.isLoading = false;
     }
@@ -27,10 +35,10 @@ export struct HabitCard {
     Column() {
       Row() {
         Text(this.habit.icon)
-          .fontSize(24)
-          .margin({ right: 8 });
+          .fontSize(28)
+          .margin({ right: 12 });
         Text(this.habit.name)
-          .fontSize(18)
+          .fontSize(20)
           .fontWeight(FontWeight.Medium)
           .fontColor('#4A4A4A');
       }
@@ -49,7 +57,7 @@ export struct HabitCard {
         }
       }
       .width('100%')
-      .margin({ top: 8, bottom: 12 });
+      .margin({ top: 10, bottom: 15 });
 
       Row() {
         if (this.isChecked) {
@@ -61,10 +69,12 @@ export struct HabitCard {
             .borderRadius(12)
             .textAlign(TextAlign.Center)
             .width('100%')
-            .height(40)
-            .onClick(() => this.handleCheckIn());
+            .height(44)
+            .onClick(() => {
+              this.handleCheckIn();
+            });
         } else {
-          Text('打卡')
+          Text('打 卡')
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
             .fontColor('#FFFFFF')
@@ -72,8 +82,10 @@ export struct HabitCard {
             .borderRadius(12)
             .textAlign(TextAlign.Center)
             .width('100%')
-            .height(40)
-            .onClick(() => this.handleCheckIn());
+            .height(44)
+            .onClick(() => {
+              this.handleCheckIn();
+            });
         }
       }
     }
@@ -82,13 +94,10 @@ export struct HabitCard {
     .backgroundColor('#FFFFFF')
     .borderRadius(16)
     .shadow({
-      radius: 8,
+      radius: 6,
       color: 'rgba(0, 0, 0, 0.08)',
       offsetX: 0,
       offsetY: 2
-    })
-    .onClick(() => {
-      // 整个卡片点击跳转到详情
     });
   }
 }

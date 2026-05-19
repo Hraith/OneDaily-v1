@@ -13,72 +13,90 @@ export struct DrawerPanel {
           .width('100%')
           .height('100%')
           .backgroundColor('rgba(0, 0, 0, 0.3)')
-          .onClick(() => this.onClose());
+          .onClick(() => {
+            this.onClose();
+          });
       }
 
-      // 抽屉内容 - 从左侧滑入
+      // 抽屉面板
       Column() {
         Text('习惯管理')
-          .fontSize(20)
+          .fontSize(24)
           .fontWeight(FontWeight.Bold)
           .fontColor('#4A4A4A')
-          .margin({ top: 60, bottom: 24 })
+          .margin({ top: 50, bottom: 30 })
           .width('100%');
 
-        Row() {
-          Text('📊')
-            .fontSize(20)
-            .margin({ right: 12 });
-          Text('统计数据')
-            .fontSize(16)
-            .fontColor('#4A4A4A');
+        Column() {
+          Row() {
+            Text('📊')
+              .fontSize(22)
+              .margin({ right: 15 });
+            Text('统计数据')
+              .fontSize(18)
+              .fontColor('#4A4A4A');
+            Blank();
+            Text('>')
+              .fontSize(18)
+              .fontColor('#9B9B9B');
+          }
+          .width('100%')
+          .padding({ top: 15, bottom: 15 })
+          .onClick(() => {
+            this.onNavigateToStatistics();
+          });
+
+          Divider();
+
+          Row() {
+            Text('⚙️')
+              .fontSize(22)
+              .margin({ right: 15 });
+            Text('设置')
+              .fontSize(18)
+              .fontColor('#4A4A4A');
+            Blank();
+            Text('>')
+              .fontSize(18)
+              .fontColor('#9B9B9B');
+          }
+          .width('100%')
+          .padding({ top: 15, bottom: 15 })
+          .onClick(() => {
+            this.onNavigateToSettings();
+          });
+
+          Divider();
+
+          Row() {
+            Text('ℹ️')
+              .fontSize(22)
+              .margin({ right: 15 });
+            Text('关于')
+              .fontSize(18)
+              .fontColor('#4A4A4A');
+            Blank();
+            Text('>')
+              .fontSize(18)
+              .fontColor('#9B9B9B');
+          }
+          .width('100%')
+          .padding({ top: 15, bottom: 15 });
         }
         .width('100%')
-        .padding({ top: 12, bottom: 12 })
-        .onClick(() => this.onNavigateToStatistics());
+        .layoutWeight(1);
 
-        Divider();
-
-        Row() {
-          Text('⚙️')
-            .fontSize(20)
-            .margin({ right: 12 });
-          Text('设置')
-            .fontSize(16)
-            .fontColor('#4A4A4A');
-        }
-        .width('100%')
-        .padding({ top: 12, bottom: 12 })
-        .onClick(() => this.onNavigateToSettings());
-
-        Divider();
-
-        Row() {
-          Text('ℹ️')
-            .fontSize(20)
-            .margin({ right: 12 });
-          Text('关于')
-            .fontSize(16)
-            .fontColor('#4A4A4A');
-        }
-        .width('100%')
-        .padding({ top: 12, bottom: 12 });
-
-        Blank();
-
-        Row() {
-          Text('v1.0.0')
-            .fontSize(12)
-            .fontColor('#9B9B9B');
-        }
-        .margin({ bottom: 20 });
+        Text('v1.0.0')
+          .fontSize(12)
+          .fontColor('#9B9B9B')
+          .margin({ bottom: 20 });
       }
-      .width('75%')
+      .width('70%')
       .height('100%')
       .backgroundColor('#FFFFFF')
-      .padding({ left: 20, right: 20 })
+      .padding({ left: 25, right: 25 })
       .alignItems(HorizontalAlign.Start)
-      .translate({ x: this.isOpen ? 0 : '-75%' });
+      .translate({ x: this.isOpen ? '0%' : '-100%' });
     }
     .width('100%')
     .height('100%');

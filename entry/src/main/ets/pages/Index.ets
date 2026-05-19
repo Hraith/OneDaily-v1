@@ -3,7 +3,6 @@ import { Habit } from '../models/Habit';
 import { StoreService } from '../services/StoreService';
 import { HabitCard } from '../components/HabitCard';
 import { ProgressBar } from '../components/ProgressBar';
-import { DrawerPanel } from '../components/DrawerPanel';
 
 @Entry
 @Component
@@ -61,97 +60,108 @@ struct Index {
     router.pushUrl({ url: 'pages/HabitDetail', params: { habitId: habitId } });
   }
 
+  goToStatistics() {
+    this.closeDrawer();
+    router.pushUrl({ url: 'pages/Statistics' });
+  }
+
+  goToSettings() {
+    this.closeDrawer();
+    router.pushUrl({ url: 'pages/Settings' });
+  }
+
   build() {
-    Column() {
-      // 顶栏
-      Row() {
-        Text('☰')
-          .fontSize(28)
-          .fontColor('#4A4A4A')
-          .onClick(() => {
-            this.openDrawer();
-          })
+    Stack({ alignContent: Alignment.Center }) {
+      // 主页面内容
+      Column() {
+        // 顶栏
+        Row() {
+          Text('☰')
+            .fontSize(28)
+            .fontColor('#4A4A4A')
+            .onClick(() => {
+              this.openDrawer();
+            })
 
-        Text('每日一事')
-          .fontSize(22)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#4A4A4A')
-          .margin({ left: 12 });
+          Text('每日一事')
+            .fontSize(22)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#4A4A4A')
+            .margin({ left: 12 });
 
-        Blank();
+          Blank();
 
-        Text('+')
-          .fontSize(32)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#F5A623')
-          .onClick(() => {
-            this.goToAddHabit();
-          });
+          Text('+')
+            .fontSize(32)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#F5A623')
+            .onClick(() => {
+              this.goToAddHabit();
+            });
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor('#FFF8F0');
+
+        // 主内容
+        if (this.isLoading) {
+          Column() {
+            LoadingProgress()
+              .width(50)
+              .height(50);
+          }
+          .width('100%')
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center);
+        } else if (this.habits.length === 0) {
+          Column() {
+            Text('还没有习惯')
+              .fontSize(20)
+              .fontColor('#9B9B9B');
+            Text('点击右上角 + 添加第一个习惯')
+              .fontSize(14)
+              .fontColor('#9B9B9B')
+              .margin({ top: 8 });
+          }
+          .width('100%')
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center);
+        } else {
+          Scroll() {
+            Column() {
+              ForEach(this.habits, (habit: Habit) => {
+                Column() {
+                  HabitCard({
+                    habit: habit,
+                    streak: this.streaks.get(habit.id) || 0,
+                    isChecked: this.checkedToday.has(habit.id)
+                  })
+                }
+                .width('100%')
+                .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+                .onClick(() => {
+                  this.goToHabitDetail(habit.id);
+                });
+              });
+            }
+            .width('100%');
+          }
+          .width('100%')
+          .layoutWeight(1)
+          .backgroundColor('#FFF8F0');
+        }
+
+        // 底部进度条
+        ProgressBar({
+          completed: this.checkedToday.size,
+          total: this.habits.length
+        });
       }
       .width('100%')
-      .padding(16)
+      .height('100%')
       .backgroundColor('#FFF8F0');
 
-      // 主内容
-      if (this.isLoading) {
-        Column() {
-          LoadingProgress()
-            .width(50)
-            .height(50);
-        }
-        .width('100%')
-        .layoutWeight(1)
-        .justifyContent(FlexAlign.Center);
-      } else if (this.habits.length === 0) {
-        Column() {
-          Text('还没有习惯')
-            .fontSize(20)
-            .fontColor('#9B9B9B');
-          Text('点击右上角 + 添加第一个习惯')
-            .fontSize(14)
-            .fontColor('#9B9B9B')
-            .margin({ top: 8 });
-        }
-        .width('100%')
-        .layoutWeight(1)
-        .justifyContent(FlexAlign.Center);
-      } else {
-        Scroll() {
-          Column() {
-            ForEach(this.habits, (habit: Habit, index: number) => {
-              Column() {
-                HabitCard({
-                  habit: habit,
-                  streak: this.streaks.get(habit.id) || 0,
-                  isChecked: this.checkedToday.has(habit.id)
-                })
-              }
-              .width('100%')
-              .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-              .onClick(() => {
-                this.goToHabitDetail(habit.id);
-              });
-            });
-          }
-          .width('100%');
-        }
-        .width('100%')
-        .layoutWeight(1)
-        .backgroundColor('#FFF8F0');
-      }
-
-      // 底部进度条
-      ProgressBar({
-        completed: this.checkedToday.size,
-        total: this.habits.length
-      });
-    }
-    .width('100%')
-    .height('100%')
-    .backgroundColor('#FFF8F0');
-
-    // 抽屉层
-    Stack() {
+      // 遮罩层
       if (this.isDrawerOpen) {
         Column()
           .width('100%')
@@ -162,6 +172,7 @@ struct Index {
           });
       }
 
+      // 抽屉面板
       Column() {
         Text('习惯管理')
           .fontSize(24)
@@ -175,8 +186,7 @@ struct Index {
           .width('100%')
           .padding({ top: 16, bottom: 16 })
           .onClick(() => {
-            this.closeDrawer();
-            router.pushUrl({ url: 'pages/Statistics' });
+            this.goToStatistics();
           });
 
         Divider();
@@ -187,8 +197,7 @@ struct Index {
           .width('100%')
           .padding({ top: 16, bottom: 16 })
           .onClick(() => {
-            this.closeDrawer();
-            router.pushUrl({ url: 'pages/Settings' });
+            this.goToSettings();
           });
 
         Divider();
@@ -211,7 +220,8 @@ struct Index {
       .backgroundColor('#FFFFFF')
       .padding({ left: 25, right: 25 })
       .alignItems(HorizontalAlign.Start)
-      .translate({ x: this.isDrawerOpen ? 0 : -100, y: 0, z: 0 });
+      .translate({ x: this.isDrawerOpen ? 0 : -100, y: 0, z: 0 })
+      .position({ x: 0, y: 0 });
     }
     .width('100%')
     .height('100%');

@@ -182,7 +182,6 @@ struct HabitDetail {
                   Column() {
                     TextPicker({ range: this.generateTimeRange() })
                       .width('100%')
-                      .selected(this.findTimeIndex(this.habit.reminderTime))
                       .onChange((value: string | string[]) => {
                         const selectedTime = typeof value === 'string' ? value : value[0];
                         if (this.habit) {
@@ -255,15 +254,5 @@ struct HabitDetail {
       }
     }
     return times;
-  }
-
-  findTimeIndex(time: string): number {
-    const times = this.generateTimeRange();
-    for (let i = 0; i < times.length; i++) {
-      if (times[i] === time) {
-        return i;
-      }
-    }
-    return 42; // 默认 21:00
   }
 }

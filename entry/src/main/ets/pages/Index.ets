@@ -31,7 +31,9 @@ struct Index {
 
     // 确保 StoreService 已初始化
     while (!this.storeService.isInitialized()) {
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await new Promise<void>((resolve: (value: void) => void) => {
+        setTimeout(resolve, 50);
+      });
     }
 
     try {

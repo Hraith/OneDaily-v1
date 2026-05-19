@@ -22,7 +22,6 @@ export class StoreService {
   }
 
   async init(context: Context): Promise<void> {
-    // 防止重复初始化
     if (this.initPromise) {
       return this.initPromise;
     }
@@ -34,14 +33,11 @@ export class StoreService {
   private async doInit(context: Context): Promise<void> {
     try {
       this.preferences = await dataPreferences.getPreferences(context, 'onedaily');
-      console.info('StoreService initialized successfully');
     } catch (e) {
-      console.error('StoreService init failed:', JSON.stringify(e));
-      throw e;
+      console.error('StoreService init failed');
     }
   }
 
-  // 确保初始化完成
   private async ensureInit(): Promise<void> {
     if (this.preferences) return;
     if (this.initPromise) {
@@ -49,7 +45,6 @@ export class StoreService {
     }
   }
 
-  // Habit 操作
   async getHabits(): Promise<Habit[]> {
     await this.ensureInit();
     if (!this.preferences) return [];
@@ -58,7 +53,7 @@ export class StoreService {
       const result = JSON.parse(json as string);
       return Array.isArray(result) ? result : [];
     } catch (e) {
-      console.error('getHabits failed:', JSON.stringify(e));
+      console.error('getHabits failed');
       return [];
     }
   }
@@ -76,9 +71,8 @@ export class StoreService {
       }
       await this.preferences.put(HABITS_KEY, JSON.stringify(habits));
       await this.preferences.flush();
-      console.info('Habit saved:', habit.name);
     } catch (e) {
-      console.error('saveHabit failed:', JSON.stringify(e));
+      console.error('saveHabit failed');
     }
   }
 
@@ -91,11 +85,10 @@ export class StoreService {
       await this.preferences.put(HABITS_KEY, JSON.stringify(filtered));
       await this.preferences.flush();
     } catch (e) {
-      console.error('deleteHabit failed:', JSON.stringify(e));
+      console.error('deleteHabit failed');
     }
   }
 
-  // CheckIn 操作
   async getCheckIns(): Promise<CheckIn[]> {
     await this.ensureInit();
     if (!this.preferences) return [];
@@ -104,7 +97,7 @@ export class StoreService {
       const result = JSON.parse(json as string);
       return Array.isArray(result) ? result : [];
     } catch (e) {
-      console.error('getCheckIns failed:', JSON.stringify(e));
+      console.error('getCheckIns failed');
       return [];
     }
   }
@@ -129,7 +122,7 @@ export class StoreService {
       await this.preferences.put(CHECKINS_KEY, JSON.stringify(checkIns));
       await this.preferences.flush();
     } catch (e) {
-      console.error('checkIn failed:', JSON.stringify(e));
+      console.error('checkIn failed');
     }
   }
 

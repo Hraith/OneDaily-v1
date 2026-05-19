@@ -18,85 +18,55 @@ export struct DrawerPanel {
           });
       }
 
-      // 抽屉面板
+      // 抽屉面板 - 左侧滑出
       Column() {
         Text('习惯管理')
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
           .fontColor('#4A4A4A')
-          .margin({ top: 50, bottom: 30 })
-          .width('100%');
+          .margin({ top: 60, bottom: 30 });
 
-        Column() {
-          Row() {
-            Text('📊')
-              .fontSize(22)
-              .margin({ right: 15 });
-            Text('统计数据')
-              .fontSize(18)
-              .fontColor('#4A4A4A');
-            Blank();
-            Text('>')
-              .fontSize(18)
-              .fontColor('#9B9B9B');
-          }
+        Text('📊 统计数据')
+          .fontSize(18)
+          .fontColor('#4A4A4A')
           .width('100%')
-          .padding({ top: 15, bottom: 15 })
+          .padding({ top: 16, bottom: 16 })
           .onClick(() => {
             this.onNavigateToStatistics();
           });
 
-          Divider();
+        Divider();
 
-          Row() {
-            Text('⚙️')
-              .fontSize(22)
-              .margin({ right: 15 });
-            Text('设置')
-              .fontSize(18)
-              .fontColor('#4A4A4A');
-            Blank();
-            Text('>')
-              .fontSize(18)
-              .fontColor('#9B9B9B');
-          }
+        Text('⚙️ 设置')
+          .fontSize(18)
+          .fontColor('#4A4A4A')
           .width('100%')
-          .padding({ top: 15, bottom: 15 })
+          .padding({ top: 16, bottom: 16 })
           .onClick(() => {
             this.onNavigateToSettings();
           });
 
-          Divider();
+        Divider();
 
-          Row() {
-            Text('ℹ️')
-              .fontSize(22)
-              .margin({ right: 15 });
-            Text('关于')
-              .fontSize(18)
-              .fontColor('#4A4A4A');
-            Blank();
-            Text('>')
-              .fontSize(18)
-              .fontColor('#9B9B9B');
-          }
+        Text('ℹ️ 关于')
+          .fontSize(18)
+          .fontColor('#4A4A4A')
           .width('100%')
-          .padding({ top: 15, bottom: 15 });
-        }
-        .width('100%')
-        .layoutWeight(1);
+          .padding({ top: 16, bottom: 16 });
+
+        Blank();
 
         Text('v1.0.0')
           .fontSize(12)
           .fontColor('#9B9B9B')
-          .margin({ bottom: 20 });
+          .margin({ bottom: 30 });
       }
       .width('70%')
       .height('100%')
       .backgroundColor('#FFFFFF')
       .padding({ left: 25, right: 25 })
       .alignItems(HorizontalAlign.Start)
-      .translate({ x: this.isOpen ? '0%' : '-100%' });
+      .translate({ x: this.isOpen ? 0 : -100, y: 0, z: 0 });
     }
     .width('100%')
     .height('100%');

@@ -17,7 +17,7 @@ export interface CheckIn {
   note: string;
 }
 
-export function createHabit(name: string, icon: string = '🎯的习惯', color: string = '#F5A623'): Habit {
+export function createHabit(name: string, icon: string = '🎯', color: string = '#F5A623'): Habit {
   return {
     id: generateUUID(),
     name,

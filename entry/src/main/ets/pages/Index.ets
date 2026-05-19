@@ -71,8 +71,8 @@ struct Index {
   }
 
   build() {
-    Stack({ alignContent: Alignment.Center }) {
-      // 主页面内容
+    Stack({ alignContent: Alignment.Start }) {
+      // 主内容层 - 底层，填满整个屏幕
       Column() {
         // 顶栏
         Row() {
@@ -161,7 +161,7 @@ struct Index {
       .height('100%')
       .backgroundColor('#FFF8F0');
 
-      // 遮罩层
+      // 遮罩层 - 覆盖整个屏幕当抽屉打开时
       if (this.isDrawerOpen) {
         Column()
           .width('100%')
@@ -172,7 +172,7 @@ struct Index {
           });
       }
 
-      // 抽屉面板
+      // 抽屉面板 - 左侧滑出，70%宽度
       Column() {
         Text('习惯管理')
           .fontSize(24)
@@ -215,13 +215,12 @@ struct Index {
           .fontColor('#9B9B9B')
           .margin({ bottom: 30 });
       }
-      .width('75%')
+      .width('70%')
       .height('100%')
       .backgroundColor('#FFFFFF')
       .padding({ left: 25, right: 25 })
       .alignItems(HorizontalAlign.Start)
-      .translate({ x: this.isDrawerOpen ? 0 : -100, y: 0, z: 0 })
-      .position({ x: 0, y: 0 });
+      .translate({ x: this.isDrawerOpen ? '0vp' : '-100%', y: 0, z: 0 });
     }
     .width('100%')
     .height('100%');

@@ -3,6 +3,7 @@ import { Habit } from '../models/Habit';
 import { StoreService } from '../services/StoreService';
 import { HabitCard } from '../components/HabitCard';
 import { ProgressBar } from '../components/ProgressBar';
+import { DateUtils } from '../utils/DateUtils';
 
 @Entry
 @Component
@@ -21,7 +22,6 @@ struct Index {
   }
 
   onPageShow() {
-    // 每次页面显示时刷新数据
     this.refreshKey++;
     this.loadData();
   }
@@ -29,7 +29,6 @@ struct Index {
   async loadData() {
     this.isLoading = true;
 
-    // 确保 StoreService 已初始化
     while (!this.storeService.isInitialized()) {
       await new Promise<void>((resolve: (value: void) => void) => {
         setTimeout(resolve, 50);
@@ -38,11 +37,8 @@ struct Index {
 
     try {
       const habitList = await this.storeService.getHabits();
-
-      // 更新习惯列表
       this.habits = habitList;
 
-      // 计算连续打卡天数和今日打卡状态
       const newStreaks = new Map<string, number>();
       const newChecked = new Set<string>();
 
@@ -57,11 +53,22 @@ struct Index {
       this.streaks = newStreaks;
       this.checkedToday = newChecked;
     } catch (err) {
-      console.error('loadData error:', JSON.stringify(err));
       this.habits = [];
     }
 
     this.isLoading = false;
+  }
+
+  async handleCheckIn(habit: Habit) {
+    const today = DateUtils.getToday();
+    const isCurrentlyChecked = this.checkedToday.has(habit.id);
+
+    try {
+      await this.storeService.checkIn(habit.id, today, !isCurrentlyChecked);
+      await this.loadData();
+    } catch (err) {
+      console.error('checkIn failed');
+    }
   }
 
   openDrawer() {
@@ -92,9 +99,7 @@ struct Index {
 
   build() {
     Stack({ alignContent: Alignment.Start }) {
-      // 主内容层
       Column() {
-        // 顶栏
         Row() {
           Text('☰')
             .fontSize(28)
@@ -123,14 +128,12 @@ struct Index {
         .padding(16)
         .backgroundColor('#FFF8F0');
 
-        // 主内容区
         this.buildContent();
       }
       .width('100%')
       .height('100%')
       .backgroundColor('#FFF8F0');
 
-      // 遮罩层
       if (this.isDrawerOpen) {
         Column()
           .width('100%')
@@ -141,7 +144,6 @@ struct Index {
           });
       }
 
-      // 抽屉面板
       Column() {
         Text('习惯管理')
           .fontSize(24)
@@ -227,7 +229,10 @@ struct Index {
               HabitCard({
                 habit: habit,
                 streak: this.streaks.get(habit.id) || 0,
-                isChecked: this.checkedToday.has(habit.id)
+                isChecked: this.checkedToday.has(habit.id),
+                onCheckIn: () => {
+                  this.handleCheckIn(habit);
+                }
               })
             }
             .width('100%')
@@ -244,7 +249,6 @@ struct Index {
       .backgroundColor('#FFF8F0');
     }
 
-    // 底部进度条
     ProgressBar({
       completed: this.checkedToday.size,
       total: this.habits.length

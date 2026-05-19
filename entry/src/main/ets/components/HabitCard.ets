@@ -1,35 +1,11 @@
 import { Habit } from '../models/Habit';
-import { StoreService } from '../services/StoreService';
 
 @Component
 export struct HabitCard {
   @Prop habit: Habit;
   @Prop streak: number = 0;
   @Prop isChecked: boolean = false;
-  @State isLoading: boolean = false;
-
-  private storeService = StoreService.getInstance();
-
-  aboutToAppear() {
-  }
-
-  async handleCheckIn() {
-    if (this.isLoading) return;
-    this.isLoading = true;
-
-    try {
-      const date = new Date();
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      const today = year + '-' + month + '-' + day;
-
-      await this.storeService.checkIn(this.habit.id, today, !this.isChecked);
-    } catch (e) {
-    } finally {
-      this.isLoading = false;
-    }
-  }
+  onCheckIn: () => void = () => {};
 
   build() {
     Column() {
@@ -71,7 +47,7 @@ export struct HabitCard {
             .width('100%')
             .height(44)
             .onClick(() => {
-              this.handleCheckIn();
+              this.onCheckIn();
             });
         } else {
           Text('打 卡')
@@ -84,7 +60,7 @@ export struct HabitCard {
             .width('100%')
             .height(44)
             .onClick(() => {
-              this.handleCheckIn();
+              this.onCheckIn();
             });
         }
       }

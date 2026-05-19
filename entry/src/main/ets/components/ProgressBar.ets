@@ -13,13 +13,15 @@ export struct ProgressBar {
       .width('100%')
       .margin({ bottom: 8 });
 
-      Row() {
+      Stack() {
+        // 背景
         Row()
           .width('100%')
           .height(8)
           .backgroundColor('#E0E0E0')
           .borderRadius(4);
 
+        // 进度
         Row()
           .width(this.total > 0 ? (this.completed / this.total * 100) + '%' : '0%')
           .height(8)

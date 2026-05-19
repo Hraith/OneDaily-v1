@@ -13,9 +13,9 @@ export class NotificationService {
 
   async requestPermission(): Promise<boolean> {
     try {
-      const result = await notificationManager.requestEnableNotification();
-      Logger.info('Notification permission result: %{public}s', result);
-      return result;
+      await notificationManager.requestEnableNotification();
+      Logger.info('Notification permission granted');
+      return true;
     } catch (e) {
       Logger.error('requestEnableNotification failed: %{public}s', JSON.stringify(e));
       return false;
@@ -27,7 +27,7 @@ export class NotificationService {
       Logger.info('Schedule reminder for %{public}s at %{public}s', habitName, time);
 
       const notificationContent: notificationManager.NotificationContent = {
-        contentType: notificationManager.ContentType.BASIC_TEXT,
+        contentType: notificationManager.ContentType.Normal,
         normal: {
           title: '习惯提醒',
           text: `该打卡「${habitName}」了，别忘了今天的坚持！`
@@ -37,7 +37,7 @@ export class NotificationService {
       const request: notificationManager.NotificationRequest = {
         id: hashCode(habitId),
         content: notificationContent,
-        slotType: notificationManager.SlotType.CONTENT_INFORMATION
+        slotType: notificationManager.SlotType.ContentInformation
       };
 
       await notificationManager.publish(request);

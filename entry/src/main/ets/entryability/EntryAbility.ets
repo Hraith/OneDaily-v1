@@ -12,8 +12,8 @@ export default class EntryAbility extends UIAbility {
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    windowStage.loadContent('pages/Index', (err: Error) => {
-      if (err.code) {
+    windowStage.loadContent('pages/Index', (err) => {
+      if (err) {
         return;
       }
     });

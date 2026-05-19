@@ -1,0 +1,13 @@
+{
+  "color": [
+    {"name": "primary", "value": "#F5A623"},
+    {"name": "secondary", "value": "#7ED3B2"},
+    {"name": "background", "value": "#FFF8F0"},
+    {"name": "text_primary", "value": "#4A4A4A"},
+    {"name": "text_secondary", "value": "#9B9B9B"},
+    {"name": "success", "value": "#7ED3B2"},
+    {"name": "warning", "value": "#FF6B6B"},
+    {"name": "card_background", "value": "#FFFFFF"},
+    {"name": "start_window_background", "value": "#FFF8F0"}
+  ]
+}

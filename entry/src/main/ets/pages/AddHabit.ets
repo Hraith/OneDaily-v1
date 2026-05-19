@@ -156,7 +156,10 @@ struct AddHabit {
 
                 TextPicker({ range: this.generateTimeRange() })
                   .width(120)
-                  .onChange((value: string) => this.reminderTime = value);
+                  .onChange((value: string | string[]) => {
+                    const selectedTime = typeof value === 'string' ? value : value[0];
+                    this.reminderTime = selectedTime;
+                  });
               }
               .width('100%')
               .margin({ top: 12 });

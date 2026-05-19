@@ -3,12 +3,18 @@ import { Habit, CheckIn } from '../models/Habit';
 import { StoreService } from '../services/StoreService';
 import { DateUtils } from '../utils/DateUtils';
 
+interface WeeklyStat {
+  date: string;
+  completed: number;
+  total: number;
+}
+
 @Entry
 @Component
 struct Statistics {
   @State habits: Habit[] = [];
   @State checkIns: CheckIn[] = [];
-  @State weeklyStats: { date: string; completed: number; total: number }[] = [];
+  @State weeklyStats: WeeklyStat[] = [];
   @State monthlyRate: number = 0;
   @State isLoading: boolean = true;
 
@@ -31,20 +37,23 @@ struct Statistics {
     }
   }
 
-  calculateWeeklyStats() {
+  calculateWeeklyStats(): void {
     const weekDates = DateUtils.getWeekDates();
-    this.weeklyStats = weekDates.map(date => {
+    const stats: WeeklyStat[] = [];
+    for (let i = 0; i < weekDates.length; i++) {
+      const date = weekDates[i];
       const dayCheckIns = this.checkIns.filter(c => c.date === date);
       const completed = dayCheckIns.filter(c => c.completed).length;
-      return {
-        date,
-        completed,
+      stats.push({
+        date: date,
+        completed: completed,
         total: this.habits.length
-      };
-    });
+      });
+    }
+    this.weeklyStats = stats;
   }
 
-  calculateMonthlyRate() {
+  calculateMonthlyRate(): void {
     const today = new Date();
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const monthCheckIns = this.checkIns.filter(c => {
@@ -137,7 +146,7 @@ struct Statistics {
                 .margin({ bottom: 16 });
 
               Row() {
-                ForEach(this.weeklyStats, (stat: { date: string; completed: number; total: number }) => {
+                ForEach(this.weeklyStats, (stat: WeeklyStat) => {
                   Column() {
                     Column() {
                       Divider()

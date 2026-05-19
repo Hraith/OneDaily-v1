@@ -1,7 +1,7 @@
 export class DateUtils {
   static getToday(): string {
     const now = new Date();
-    return this.formatDate(now);
+    return DateUtils.formatDate(now);
   }
 
   static formatDate(date: Date): string {
@@ -12,21 +12,21 @@ export class DateUtils {
   }
 
   static parseDate(dateStr: string): Date {
-    const [year, month, day] = dateStr.split('-').map(Number);
-    return new Date(year, month - 1, day);
+    const parts = dateStr.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
   }
 
   static getDaysBetween(startDate: string, endDate: string): number {
-    const start = this.parseDate(startDate);
-    const end = this.parseDate(endDate);
+    const start = DateUtils.parseDate(startDate);
+    const end = DateUtils.parseDate(endDate);
     const diffTime = Math.abs(end.getTime() - start.getTime());
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   }
 
   static addDays(dateStr: string, days: number): string {
-    const date = this.parseDate(dateStr);
+    const date = DateUtils.parseDate(dateStr);
     date.setDate(date.getDate() + days);
-    return this.formatDate(date);
+    return DateUtils.formatDate(date);
   }
 
   static getWeekDates(): string[] {
@@ -35,7 +35,7 @@ export class DateUtils {
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(today.getDate() - i);
-      dates.push(this.formatDate(date));
+      dates.push(DateUtils.formatDate(date));
     }
     return dates;
   }

@@ -1,4 +1,4 @@
-import { hiLog } from '@ohos.hilog';
+import hiLog from '@ohos.hilog';
 
 const DOMAIN = 0xFF00;
 const TAG = 'OneDaily';

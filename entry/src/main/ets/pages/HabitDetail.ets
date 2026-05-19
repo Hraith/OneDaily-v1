@@ -10,6 +10,7 @@ struct HabitDetail {
   @State checkIns: CheckIn[] = [];
   @State streak: number = 0;
   @State isLoading: boolean = true;
+  @State last14Days: string[] = [];
 
   private storeService = StoreService.getInstance();
   private habitId: string = '';
@@ -18,6 +19,17 @@ struct HabitDetail {
     const params = router.getParams() as Record<string, string>;
     this.habitId = params?.habitId || '';
     await this.loadData();
+    this.last14Days = this.computeLast14Days();
+  }
+
+  computeLast14Days(): string[] {
+    const dates: string[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      dates.push(DateUtils.formatDate(date));
+    }
+    return dates;
   }
 
   async loadData() {
@@ -33,6 +45,10 @@ struct HabitDetail {
     } finally {
       this.isLoading = false;
     }
+  }
+
+  isDateChecked(date: string): boolean {
+    return this.checkIns.some(c => c.date === date && c.completed);
   }
 
   build() {
@@ -112,7 +128,7 @@ struct HabitDetail {
                 .alignSelf(ItemAlign.Start)
                 .margin({ bottom: 12 });
 
-              this.buildCalendarGrid();
+              this.CalendarGridBuilder();
             }
             .width('100%')
             .padding(16)
@@ -131,10 +147,9 @@ struct HabitDetail {
   }
 
   @Builder
-  buildCalendarGrid() {
+  CalendarGridBuilder() {
     Flex({ wrap: FlexWrap.Wrap }) {
-      const dates = this.getLast14Days();
-      ForEach(dates, (date: string) => {
+      ForEach(this.last14Days, (date: string) => {
         Column() {
           Text(date.substring(5))
             .fontSize(12)
@@ -147,19 +162,5 @@ struct HabitDetail {
         .padding({ top: 8, bottom: 8 });
       });
     }
-  }
-
-  getLast14Days(): string[] {
-    const dates: string[] = [];
-    for (let i = 13; i >= 0; i--) {
-      const date = new Date();
-      date.setDate(date.getDate() - i);
-      dates.push(DateUtils.formatDate(date));
-    }
-    return dates;
-  }
-
-  isDateChecked(date: string): boolean {
-    return this.checkIns.some(c => c.date === date && c.completed);
   }
 }

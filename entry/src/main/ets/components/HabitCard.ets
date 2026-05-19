@@ -7,6 +7,7 @@ export struct HabitCard {
   @Prop streak: number = 0;
   @Prop isChecked: boolean = false;
   @State isLoading: boolean = false;
+  @State cardHeight: string = 'auto';
 
   private storeService = StoreService.getInstance();
 
@@ -38,11 +39,11 @@ export struct HabitCard {
 
       Row() {
         if (this.streak > 0) {
-          Text(`🔥 连续 ${this.streak} 天`)
+          Text('🔥 连续 ' + this.streak + ' 天')
             .fontSize(14)
             .fontColor('#F5A623');
         } else {
-          Text(`🌱 开始第 1 天`)
+          Text('🌱 开始第 1 天')
             .fontSize(14)
             .fontColor('#7ED3B2');
         }
@@ -50,16 +51,31 @@ export struct HabitCard {
       .width('100%')
       .margin({ top: 8, bottom: 12 });
 
-      Button(this.isChecked ? '已打卡 ✓' : '打卡')
-        .width('100%')
-        .height(40)
-        .fontSize(16)
-        .fontWeight(FontWeight.Medium)
-        .backgroundColor(this.isChecked ? '#7ED3B2' : '#F5A623')
-        .fontColor('#FFFFFF')
-        .borderRadius(12)
-        .enabled(!this.isLoading)
-        .onClick(() => this.handleCheckIn());
+      Row() {
+        if (this.isChecked) {
+          Text('已打卡 ✓')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+            .backgroundColor('#7ED3B2')
+            .borderRadius(12)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .height(40)
+            .onClick(() => this.handleCheckIn());
+        } else {
+          Text('打卡')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+            .backgroundColor('#F5A623')
+            .borderRadius(12)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .height(40)
+            .onClick(() => this.handleCheckIn());
+        }
+      }
     }
     .width('100%')
     .padding(16)
@@ -70,6 +86,9 @@ export struct HabitCard {
       color: 'rgba(0, 0, 0, 0.08)',
       offsetX: 0,
       offsetY: 2
+    })
+    .onClick(() => {
+      // 整个卡片点击跳转到详情
     });
   }
 }

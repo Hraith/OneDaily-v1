@@ -49,9 +49,12 @@ export class StoreService {
     await this.ensureInit();
     if (!this.preferences) return [];
     try {
-      const json = await this.preferences.get(HABITS_KEY, '[]');
-      const result = JSON.parse(json as string);
-      return Array.isArray(result) ? result : [];
+      const json: string = await this.preferences.get(HABITS_KEY, '[]') as string;
+      const parsed: Object = JSON.parse(json);
+      if (Array.isArray(parsed)) {
+        return parsed as Habit[];
+      }
+      return [];
     } catch (e) {
       console.error('getHabits failed');
       return [];
@@ -93,9 +96,12 @@ export class StoreService {
     await this.ensureInit();
     if (!this.preferences) return [];
     try {
-      const json = await this.preferences.get(CHECKINS_KEY, '[]');
-      const result = JSON.parse(json as string);
-      return Array.isArray(result) ? result : [];
+      const json: string = await this.preferences.get(CHECKINS_KEY, '[]') as string;
+      const parsed: Object = JSON.parse(json);
+      if (Array.isArray(parsed)) {
+        return parsed as CheckIn[];
+      }
+      return [];
     } catch (e) {
       console.error('getCheckIns failed');
       return [];

@@ -1,8 +1,9 @@
 import router from '@ohos.router';
-import { Habit, CheckIn } from '../models/Habit';
+import { Habit, CheckIn, HabitBadges, Badge } from '../models/Habit';
 import { StoreService } from '../services/StoreService';
 import { NotificationService } from '../services/NotificationService';
 import { DateUtils } from '../utils/DateUtils';
+import { BadgeItem } from '../components/BadgeItem';
 
 @Entry
 @Component
@@ -13,6 +14,10 @@ struct HabitDetail {
   @State isLoading: boolean = true;
   @State last14Days: string[] = [];
   @State showReminderSettings: boolean = false;
+  @State habitBadges: HabitBadges | null = null;
+  @State currentStreak: number = 0;
+  @State currentCount: number = 0;
+  @State showDeleteConfirm: boolean = false;
 
   private storeService: StoreService = StoreService.getInstance();
   private notificationService: NotificationService = NotificationService.getInstance();
@@ -35,6 +40,11 @@ struct HabitDetail {
     return dates;
   }
 
+  private async getCheckInCount(habitId: string): Promise<number> {
+    const checkIns = await this.storeService.getCheckInsByHabit(habitId);
+    return checkIns.filter(c => c.completed).length;
+  }
+
   async loadData() {
     this.isLoading = true;
     try {
@@ -44,6 +54,9 @@ struct HabitDetail {
       if (this.habit) {
         this.checkIns = await this.storeService.getCheckInsByHabit(this.habitId);
         this.streak = await this.storeService.getStreak(this.habitId);
+        this.habitBadges = await this.storeService.getHabitBadges(this.habitId);
+        this.currentStreak = this.streak;
+        this.currentCount = await this.getCheckInCount(this.habitId);
       }
     } finally {
       this.isLoading = false;
@@ -72,6 +85,21 @@ struct HabitDetail {
     }
   }
 
+  showDeleteDialog() {
+    this.showDeleteConfirm = true;
+  }
+
+  async confirmDelete() {
+    if (this.habit) {
+      await this.storeService.deleteHabit(this.habit.id);
+      router.back();
+    }
+  }
+
+  cancelDelete() {
+    this.showDeleteConfirm = false;
+  }
+
   build() {
     Column() {
       Row() {
@@ -91,12 +119,7 @@ struct HabitDetail {
         Text('删除')
           .fontSize(16)
           .fontColor('#FF6B6B')
-          .onClick(async () => {
-            if (this.habit) {
-              await this.storeService.deleteHabit(this.habit.id);
-              router.back();
-            }
-          });
+          .onClick(() => this.showDeleteDialog());
       }
       .width('100%')
       .padding(16)
@@ -142,6 +165,54 @@ struct HabitDetail {
             .backgroundColor('#FFFFFF')
             .borderRadius(16)
             .margin(16);
+
+            // 徽章成就卡片
+            if (this.habitBadges) {
+              Column() {
+                Text('🏆 徽章成就')
+                  .fontSize(18)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#4A4A4A')
+                  .alignSelf(ItemAlign.Start)
+                  .margin({ bottom: 12 });
+
+                List() {
+                  ForEach(this.habitBadges.badges, (badge: Badge) => {
+                    ListItem() {
+                      BadgeItem({
+                        badge: badge,
+                        currentValue: badge.type === 'streak' ? this.currentStreak : this.currentCount
+                      })
+                    }
+                  });
+                }
+                .listDirection(Axis.Horizontal)
+                .width('100%')
+                .height(100);
+              }
+              .width('100%')
+              .padding(16)
+              .backgroundColor('#FFFFFF')
+              .borderRadius(16)
+              .margin({ left: 16, right: 16 });
+            }
+
+            // 打卡记录卡片
+            Column() {
+              Text('打卡记录')
+                .fontSize(18)
+                .fontWeight(FontWeight.Medium)
+                .fontColor('#4A4A4A')
+                .alignSelf(ItemAlign.Start)
+                .margin({ bottom: 12 });
+
+              this.CalendarGridBuilder();
+            }
+            .width('100%')
+            .padding(16)
+            .backgroundColor('#FFFFFF')
+            .borderRadius(16)
+            .margin({ left: 16, right: 16, top: 16 });
 
             // 提醒设置卡片
             Column() {
@@ -198,29 +269,63 @@ struct HabitDetail {
             .padding(16)
             .backgroundColor('#FFFFFF')
             .borderRadius(16)
-            .margin({ left: 16, right: 16 });
-
-            // 打卡记录卡片
-            Column() {
-              Text('打卡记录')
-                .fontSize(18)
-                .fontWeight(FontWeight.Medium)
-                .fontColor('#4A4A4A')
-                .alignSelf(ItemAlign.Start)
-                .margin({ bottom: 12 });
-
-              this.CalendarGridBuilder();
-            }
-            .width('100%')
-            .padding(16)
-            .backgroundColor('#FFFFFF')
-            .borderRadius(16)
             .margin({ left: 16, right: 16, top: 16 });
           }
         }
         .width('100%')
         .layoutWeight(1)
         .backgroundColor('#FFF8F0');
+      }
+
+      if (this.showDeleteConfirm) {
+        Column() {
+          Column() {
+            Text('删除习惯')
+              .fontSize(20)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#4A4A4A');
+
+            if (this.habit) {
+              Text('确认删除「' + this.habit.name + '」吗？删除后数据将无法恢复。')
+                .fontSize(14)
+                .fontColor('#9B9B9B')
+                .margin({ top: 12 });
+            }
+
+            Row() {
+              Button('取消')
+                .fontSize(16)
+                .backgroundColor('#F5F5F5')
+                .fontColor('#9B9B9B')
+                .borderRadius(8)
+                .width('45%')
+                .height(44)
+                .onClick(() => this.cancelDelete());
+
+              Button('删除')
+                .fontSize(16)
+                .backgroundColor('#FF6B6B')
+                .fontColor('#FFFFFF')
+                .borderRadius(8)
+                .width('45%')
+                .height(44)
+                .onClick(() => this.confirmDelete());
+            }
+            .width('100%')
+            .margin({ top: 24 })
+            .justifyContent(FlexAlign.SpaceBetween);
+          }
+          .width('80%')
+          .padding(24)
+          .backgroundColor('#FFFFFF')
+          .borderRadius(16);
+        }
+        .width('100%')
+        .height('100%')
+        .backgroundColor('rgba(0, 0, 0, 0.4)')
+        .position({ x: 0, y: 0 })
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center);
       }
     }
     .width('100%')

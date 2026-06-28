@@ -5,6 +5,7 @@ export struct HabitCard {
   @Prop habit: Habit;
   @Prop streak: number = 0;
   @Prop isChecked: boolean = false;
+  @Prop tip: string = '';
   onCheckIn: () => void = () => {};
 
   build() {
@@ -63,6 +64,17 @@ export struct HabitCard {
               this.onCheckIn();
             });
         }
+      }
+      .width('100%')
+
+      Row() {
+        Text('💡 ' + this.tip)
+          .fontSize(12)
+          .fontColor('#9B9B9B')
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .width('100%')
+          .margin({ top: 8 });
       }
     }
     .width('100%')
